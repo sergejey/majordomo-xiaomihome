@@ -39,6 +39,46 @@ class xiaomihome extends module
     }
 
     /**
+     * Load the module dictionary on demand for API/cron contexts.
+     *
+     * @access private
+     */
+    private function loadLanguage()
+    {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        $loaded = true;
+        if (!defined('ROOT')) {
+            return;
+        }
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang == 'ua') {
+            $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/' . $this->name . '_';
+        if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+            include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+            include_once($prefix . 'default.php');
+        }
+    }
+
+    /**
+     * Localized module text with English fallback.
+     *
+     * @access public
+     */
+    function t($key, $default = '')
+    {
+        $this->loadLanguage();
+        $name = 'LANG_' . $key;
+        return defined($name) ? constant($name) : $default;
+    }
+
+    /**
      * saveParams
      *
      * Saving module parameters
@@ -745,7 +785,7 @@ class xiaomihome extends module
     function sendMessage($message, $ip, $sock)
     {
         if ($this->config['API_LOG_DEBMES']) {
-            DebMes("Sending message ($message) to $ip", 'xiaomi');
+            DebMes(sprintf($this->t('XIAOMIHOME_LOG_SENDING_MESSAGE', 'Sending message (%s) to %s'), $message, $ip), 'xiaomi');
         }
 
         socket_sendto($sock, $message, strlen($message), 0, $ip, XIAOMI_MULTICAST_PORT);
@@ -787,7 +827,7 @@ class xiaomihome extends module
             $this->saveConfig();
 
             if ($this->config['API_LOG_DEBMES']) {
-                DebMes('Init cycle restart', 'xiaomi');
+                DebMes($this->t('XIAOMIHOME_LOG_INIT_RESTART', 'Init cycle restart'), 'xiaomi');
             }
             setGlobal('cycle_xiaomihomeControl', 'restart');
 
@@ -921,7 +961,7 @@ class xiaomihome extends module
                             $key = $gate['GATE_KEY'];
                         } else {
                             $this->getConfig();
-                            if ($this->config['API_LOG_DEBMES']) DebMes('Cannot find gateway key', 'xiaomi');
+                            if ($this->config['API_LOG_DEBMES']) DebMes($this->t('XIAOMIHOME_LOG_NO_GATEWAY_KEY', 'Cannot find gateway key'), 'xiaomi');
                         }
                         $token = $gate['TOKEN'];
                     }

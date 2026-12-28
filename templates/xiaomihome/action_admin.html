@@ -9,12 +9,12 @@
       <a class="btn btn-default" href="#api_settings" data-toggle="collapse"><i class="glyphicon glyphicon-cog"></i> <#LANG_SETUP#></a>
       &nbsp;&nbsp;&nbsp;
       [#if CYCLERUN==1#]
-         <span class="label label-success" title="Статус цикла">Цикл запущен</span>
+         <span class="label label-success" title="<#LANG_XIAOMIHOME_CYCLE_STATUS#>"><#LANG_XIAOMIHOME_CYCLE_RUNNING#></span>
       [#else#]
-         <span class="label label-danger" title="Статус цикла">Цикл остановлен</span>
+         <span class="label label-danger" title="<#LANG_XIAOMIHOME_CYCLE_STATUS#>"><#LANG_XIAOMIHOME_CYCLE_STOPPED#></span>
       [#endif#]
       <div class="float-right">&nbsp;&nbsp;&nbsp;&nbsp;</div>
-      <button class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#about">О модуле&nbsp;&nbsp;<span class="glyphicon glyphicon-info-sign icon-white"></span></button>
+      <button class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#about"><#LANG_XIAOMIHOME_ABOUT_MODULE#>&nbsp;&nbsp;<span class="glyphicon glyphicon-info-sign icon-white"></span></button>
    </div>
 
    <div class="collapse" id='api_settings'>
@@ -23,42 +23,42 @@
          <fieldset>
             <div class="form-group">
                <label class="control-label col-lg-6"[#if ERR_API_BIND#] style="color:red;font-weight:bold"[#endif#]>
-                  Bind IP
-                  <span class='support-hover' tabindex="1" data-title="Если в модуль не поступают данные от шлюза, то указать адрес 224.0.0.50 или локальный IP сервера из того же сегмента сети, что и шлюз. Для вступления изменений в силу требуется перезапустить цикл."><i class="glyphicon glyphicon-info-sign"></i></span>
+                  <#LANG_XIAOMIHOME_BIND_IP#>
+                  <span class='support-hover' tabindex="1" data-title="<#LANG_XIAOMIHOME_BIND_IP_HINT#>"><i class="glyphicon glyphicon-info-sign"></i></span>
                </label>
                <div class="col-lg-4">
-                  <input type="text" name="api_bind" value="<#API_BIND#>" class="form-control" placeholder="Не обязательно">
+                  <input type="text" name="api_bind" value="<#API_BIND#>" class="form-control" placeholder="<#LANG_XIAOMIHOME_OPTIONAL#>">
                </div>
             </div>
             <div class="form-group">
                <label class="control-label col-lg-6">
-                  Точность округления
-                  <span class='support-hover' tabindex="1" data-title="Точность округления показаний датчиков (температура, влажность, давление, заряд батареи)."><i class="glyphicon glyphicon-info-sign"></i></span>
+                  <#LANG_XIAOMIHOME_ROUNDING#>
+                  <span class='support-hover' tabindex="1" data-title="<#LANG_XIAOMIHOME_ROUNDING_HINT#>"><i class="glyphicon glyphicon-info-sign"></i></span>
                </label>
                <div class="col-lg-4">
                   <select name="api_round" class="form-control">
-                     <option value="0" [#if API_ROUND="0"#] selected[#endif#]>Целые</option>
-                     <option value="1" [#if API_ROUND="1"#] selected[#endif#]>Десятые</option>
-                     <option value="2" [#if API_ROUND="2" OR API_ROUND=""#] selected[#endif#]>Сотые</option>
+                     <option value="0" [#if API_ROUND="0"#] selected[#endif#]><#LANG_XIAOMIHOME_ROUND_WHOLE#></option>
+                     <option value="1" [#if API_ROUND="1"#] selected[#endif#]><#LANG_XIAOMIHOME_ROUND_TENTHS#></option>
+                     <option value="2" [#if API_ROUND="2" OR API_ROUND=""#] selected[#endif#]><#LANG_XIAOMIHOME_ROUND_HUNDREDTHS#></option>
                   </select>
                </div>
             </div>
             <div class="form-group">
                <div class="controls"><input type="checkbox" name="api_log_debmes" value="1"[#if API_LOG_DEBMES="1"#] checked[#endif#]> 
-                  Отладка DebMes
-                  <span class='support-hover' tabindex="1" data-title="Запись обмена сообщениями между сервером и устройствами в отдельный лог-файл YYYY-mm-dd_xiaomihome.log. Для вступления изменений в силу требуется перезапустить цикл."><i class="glyphicon glyphicon-info-sign"></i></span>
+                  <#LANG_XIAOMIHOME_DEBUG_DEBMES#>
+                  <span class='support-hover' tabindex="1" data-title="<#LANG_XIAOMIHOME_DEBUG_DEBMES_HINT#>"><i class="glyphicon glyphicon-info-sign"></i></span>
                </div>
             </div>
             <div class="form-group">
                <div class="controls"><input type="checkbox" name="api_log_cycle" value="1"[#if API_LOG_CYCLE="1"#] checked[#endif#]> 
-                  Отладка Cycle
-                  <span class='support-hover' tabindex="1" data-title="Запись отладочных сообщений цикла в лог-файл log_YYYY-mm-dd-cycle_xiaomihome.php.txt. Для вступления изменений в силу требуется перезапустить цикл."><i class="glyphicon glyphicon-info-sign"></i></span>
+                  <#LANG_XIAOMIHOME_DEBUG_CYCLE#>
+                  <span class='support-hover' tabindex="1" data-title="<#LANG_XIAOMIHOME_DEBUG_CYCLE_HINT#>"><i class="glyphicon glyphicon-info-sign"></i></span>
                </div>
             </div>
             <div class="form-group">
                <div class="controls"><input type="checkbox" name="api_log_gw_heartbeat" value="1"[#if API_LOG_GW_HEARTBEAT="1"#] checked[#endif#]> 
-                  Включать в лог <b>heartbeat</b> от шлюзов
-                  <span class='support-hover' tabindex="1" data-title="Фиксировать в DebMes heartbeat-сообщения от шлюзов. Не следует включать на продолжительное время, т. к. значительно возрастает объем сообщений в логе!"><i class="glyphicon glyphicon-info-sign"></i></span>
+                  <#LANG_XIAOMIHOME_DEBUG_HEARTBEAT#>
+                  <span class='support-hover' tabindex="1" data-title="<#LANG_XIAOMIHOME_DEBUG_HEARTBEAT_HINT#>"><i class="glyphicon glyphicon-info-sign"></i></span>
                </div>
             </div>
             <div class="form-actions">
@@ -134,7 +134,7 @@
    <div class="modal-dialog">
       <div class="modal-content">
          <div class="modal-header">
-            <button class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Закрыть</span></button>
+            <button class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only"><#LANG_XIAOMIHOME_CLOSE#></span></button>
             <h4 class="modal-title">Xiaomi Home</h4>
          </div>
          <div class="modal-body" style="padding-bottom: 1px;">
@@ -142,24 +142,24 @@
                <img src="../templates/xiaomihome/img/xiaomihome.png"  width="48" height="48">
             </div>
             <p class="float-left">
-               Модуль поддержки Zigbee устройств из экосистемы Xiaomi Mihome.<br><br>
-               Документация в <a href="https://kb.smartliving.ru/category/moduli-v-majordomo/xiaomihome_help/" target="_blank">Базе знаний</a>.<br>
-               Обсуждение модуля на <a href="http://majordomo.smartliving.ru/forum/viewtopic.php?f=5&t=3644" target="_blank">форуме</a>.<br>
-               Проект в <a href="https://github.com/sergejey/majordomo-xiaomihome" target="_blank">Github</a>.<br>
-               Проект в <a href="https://connect.smartliving.ru/tasks/21.html" target="_blank">Connect</a>.<br>
+               <#LANG_XIAOMIHOME_ABOUT_TEXT#><br><br>
+               <#LANG_XIAOMIHOME_ABOUT_DOCS#><br>
+               <#LANG_XIAOMIHOME_ABOUT_FORUM#><br>
+               <#LANG_XIAOMIHOME_ABOUT_GITHUB#><br>
+               <#LANG_XIAOMIHOME_ABOUT_CONNECT#><br>
             </p>
             <hr size="1">
             <p class="float-left">
-               Поддержать разработку и развитие модуля:
+               <#LANG_XIAOMIHOME_SUPPORT#>
                <ul>
-                  <li>Внутренний счет в <a href="https://connect.smartliving.ru/tasks/21.html" target="_blank">Connect</a></li>
+                  <li><#LANG_XIAOMIHOME_SUPPORT_CONNECT#></li>
                </ul>
             </p>
-            <h6>Благодарности: <b>skysilver</b>, <b>Eraser</b>.</h6>
+            <h6><#LANG_XIAOMIHOME_THANKS#></h6>
          </div>
          <div class="modal-footer" style="margin-top: 1px;">
-            <div class="pull-left">Автор: <a href="https://telegram.me/SergeJey" target="_blank">SergeJey</a></div>
-            <button type="button" class="btn btn-default" data-dismiss="modal">Закрыть</button>
+            <div class="pull-left"><#LANG_XIAOMIHOME_AUTHOR#> <a href="https://telegram.me/SergeJey" target="_blank">SergeJey</a></div>
+            <button type="button" class="btn btn-default" data-dismiss="modal"><#LANG_XIAOMIHOME_CLOSE#></button>
          </div>
       </div>
    </div>
