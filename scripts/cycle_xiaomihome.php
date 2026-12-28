@@ -24,7 +24,7 @@ include_once(DIR_MODULES . 'xiaomihome/xiaomihome.class.php');
 $xiaomihome_module = new xiaomihome();
 $xiaomihome_module->getConfig();
 
-echo date('H:i:s') . ' Running ' . basename(__FILE__) . PHP_EOL;
+echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_RUNNING', 'Running %s'), basename(__FILE__)) . PHP_EOL;
 
 $latest_check = 0;
 $latest_report = time();
@@ -44,12 +44,14 @@ if ($xiaomihome_module->config['API_LOG_CYCLE']) $cycle_debug = true;
 if ($xiaomihome_module->config['API_LOG_DEBMES']) $debmes_debug = true;
 if ($xiaomihome_module->config['API_LOG_GW_HEARTBEAT']) $gw_heartbeat_debug = true;
 
-echo date('H:i:s') . ' Init Xiaomi Home ' . PHP_EOL;
-echo date('H:i:s') . " Bind IP - $bind_ip" . PHP_EOL;
-echo date('H:i:s') . ' Gate IP - ' . ($gate_ip != '' ? $gate_ip : 'undefined') . PHP_EOL;
-echo date('H:i:s') . ' Cycle debug - ' . ($cycle_debug ? 'yes' : 'no') . PHP_EOL;
-echo date('H:i:s') . ' DebMes debug - ' . ($debmes_debug ? 'yes' : 'no') . PHP_EOL;
-echo date('H:i:s') . ' Heartbeat debug - ' . ($gw_heartbeat_debug ? 'yes' : 'no') . PHP_EOL;
+$yes = $xiaomihome_module->t('XIAOMIHOME_TEXT_YES', 'yes');
+$no = $xiaomihome_module->t('XIAOMIHOME_TEXT_NO', 'no');
+echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_LOG_INIT', 'Init Xiaomi Home') . PHP_EOL;
+echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_BIND_IP', 'Bind IP - %s'), $bind_ip) . PHP_EOL;
+echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_GATE_IP', 'Gate IP - %s'), ($gate_ip != '' ? $gate_ip : $xiaomihome_module->t('XIAOMIHOME_TEXT_UNDEFINED', 'undefined'))) . PHP_EOL;
+echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_DEBUG_CYCLE', 'Cycle debug') . ' - ' . ($cycle_debug ? $yes : $no) . PHP_EOL;
+echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_DEBUG_DEBMES', 'DebMes debug') . ' - ' . ($debmes_debug ? $yes : $no) . PHP_EOL;
+echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_LOG_DEBUG_HEARTBEAT', 'Heartbeat debug') . ' - ' . ($gw_heartbeat_debug ? $yes : $no) . PHP_EOL;
 
 $sock = 0;
 
@@ -58,24 +60,27 @@ function xiaomi_socket_connect() {
    global $sock;
    global $bind_ip;
    global $cycle_debug;
+   global $xiaomihome_module;
 
    if (!($sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP))) {
       $errorcode = socket_last_error();
       $errormsg = socket_strerror($errorcode);
-      if ($cycle_debug) echo date('H:i:s') . " Failed to create socket [$errorcode] $errormsg" . PHP_EOL;
-      die("Failed to create socket [$errorcode] $errormsg \n");
+      $msg = sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_SOCKET_CREATE_FAIL', 'Failed to create socket [%s] %s'), $errorcode, $errormsg);
+      if ($cycle_debug) echo date('H:i:s') . ' ' . $msg . PHP_EOL;
+      die($msg . " \n");
    }
 
-   if ($cycle_debug) echo date('H:i:s') . ' Socket created' . PHP_EOL;
+   if ($cycle_debug) echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_LOG_SOCKET_CREATED', 'Socket created') . PHP_EOL;
 
    if (!socket_bind($sock, $bind_ip, XIAOMI_MULTICAST_PORT)) {
       $errorcode = socket_last_error();
       $errormsg = socket_strerror($errorcode);
-      if ($cycle_debug) echo date('H:i:s') . " Could not bind socket (Binding IP: $bind_ip) [$errorcode] $errormsg" . PHP_EOL;
-      die("Could not bind socket [$errorcode] $errormsg \n");
+      $msg = sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_SOCKET_BIND_FAIL', 'Could not bind socket (Binding IP: %s) [%s] %s'), $bind_ip, $errorcode, $errormsg);
+      if ($cycle_debug) echo date('H:i:s') . ' ' . $msg . PHP_EOL;
+      die($msg . " \n");
    }
 
-   if ($cycle_debug) echo date('H:i:s') . " Socket bind OK (Binding IP: $bind_ip)" . PHP_EOL;
+   if ($cycle_debug) echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_SOCKET_BIND_OK', 'Socket bind OK (Binding IP: %s)'), $bind_ip) . PHP_EOL;
 
    socket_set_option($sock, SOL_SOCKET, SO_BROADCAST, 1);
    socket_set_option($sock, SOL_SOCKET, SO_RCVTIMEO, array('sec' => 1, 'usec' => 0));
@@ -85,7 +90,7 @@ function xiaomi_socket_connect() {
 
    $message = '{"cmd":"whois"}';
 
-   if ($cycle_debug) echo date('H:i:s') . ' Sending discovery packet to ' . XIAOMI_MULTICAST_ADDRESS . " ($message)" . PHP_EOL;
+   if ($cycle_debug) echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_DISCOVERY', 'Sending discovery packet to %s (%s)'), XIAOMI_MULTICAST_ADDRESS, $message) . PHP_EOL;
    socket_sendto($sock, $message, strlen($message), 0, XIAOMI_MULTICAST_ADDRESS, XIAOMI_MULTICAST_PEER_PORT);
 }
 
@@ -109,13 +114,13 @@ while (1) {
       $total = count($queue);
       for ($i = 0; $i < $total; $i++) {
          $data = $queue[$i]['DATA'];
-            if ($cycle_debug) echo date('H:i:s') . ' Queue command: ' . json_encode($queue[$i]) . PHP_EOL;
+            if ($cycle_debug) echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_QUEUE_COMMAND', 'Queue command: %s'), json_encode($queue[$i])) . PHP_EOL;
             if ($gate_ip != '') {
                $ip = $gate_ip;
             } else {
                $ip = $queue[$i]['IP'];
             }
-            if ($cycle_debug) echo date('H:i:s') . " Sending: $data to $ip" . PHP_EOL;
+            if ($cycle_debug) echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_SENDING', 'Sending: %s to %s'), $data, $ip) . PHP_EOL;
             $xiaomihome_module->sendMessage($data, $ip, $sock);
             SQLExec("DELETE FROM xiqueue WHERE ID=" . $queue[$i]['ID']);
             $tcv_count += 1;
@@ -141,8 +146,8 @@ while (1) {
 
    if (time() - $latest_data_received > 60) {
       // 1 minute timeout reconnect
-      if ($cycle_debug) echo date('H:i:s') . ' Xiaomi data timeout... Try reconnect' . PHP_EOL;
-      if ($debmes_debug) DebMes(' Xiaomi data timeout... Try reconnect', 'xiaomi');
+      if ($cycle_debug) echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_LOG_TIMEOUT', 'Xiaomi data timeout... Try reconnect') . PHP_EOL;
+      if ($debmes_debug) DebMes($xiaomihome_module->t('XIAOMIHOME_LOG_TIMEOUT', 'Xiaomi data timeout... Try reconnect'), 'xiaomi');
       socket_close($sock);
       $latest_data_received = time();
       xiaomi_socket_connect();
@@ -151,18 +156,18 @@ while (1) {
    if ($cycle_debug) {
       if ((time() - $latest_report) >= $report_period) {
          $latest_report = time();
-         echo date('H:i:s') . " Received messages count = $rcv_count, sent messages count = $tcv_count" . PHP_EOL;
+         echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_COUNTS', 'Received messages count = %d, sent messages count = %d'), $rcv_count, $tcv_count) . PHP_EOL;
       }
    }
 
    if (file_exists('./reboot') || isset($_GET['onetime'])) {
       $db->Disconnect();
       socket_close($sock);
-      echo date('H:i:s') . ' Stopping by command REBOOT or ONETIME ' . basename(__FILE__) . PHP_EOL;
+      echo date('H:i:s') . ' ' . sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_STOPPING', 'Stopping by command REBOOT or ONETIME %s'), basename(__FILE__)) . PHP_EOL;
       exit;
    }
 }
 
-echo date('H:i:s') . ' Unexpected close of cycle' . PHP_EOL;
+echo date('H:i:s') . ' ' . $xiaomihome_module->t('XIAOMIHOME_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle') . PHP_EOL;
 
-DebMes('Unexpected close of cycle: ' . basename(__FILE__));
+DebMes(sprintf($xiaomihome_module->t('XIAOMIHOME_LOG_UNEXPECTED_CLOSE_DB', 'Unexpected close of cycle: %s'), basename(__FILE__)));

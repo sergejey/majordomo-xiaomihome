@@ -22,7 +22,7 @@
    [#if TYPE="gateway" || TYPE="acpartner.v3"#]
       <div class="form-group">
          <label class="col-lg-3 control-label"[#if ERR_GATE_KEY#] style="color:red;font-weight:bold"[#endif#]>
-            Key:
+            <#LANG_XIAOMIHOME_KEY#>
          </label>
          <div class="col-lg-4"><input type="text" class="form-control" name="gate_key" value="[#GATE_KEY#]" id="title"></div>
       </div>
@@ -44,7 +44,7 @@
 
    <div class="form-group">
       <label class="col-lg-3 control-label"[#if ERR_SID#] style="color:red;font-weight:bold"[#endif#]>
-         Gate IP:
+         <#LANG_XIAOMIHOME_GATE_IP#>
       </label>
       <div class="col-lg-8" style="padding: 5px 10px 0px 15px;">[#GATE_IP#]</div>
    </div>
@@ -60,7 +60,7 @@
 
    [#if POWER!=""#]
       <div class="form-group">
-         <label class="col-lg-3 control-label">Battery:</label>
+         <label class="col-lg-3 control-label"><#LANG_XIAOMIHOME_BATTERY#></label>
          <div class="col-lg-8" style="padding: 5px 10px 0px 15px;">
             <span class="label label-[#POWER_WARNING#]"><i class="glyphicon glyphicon-flash"></i> [#POWER#]%</span>
             [#if BATTERY_TYPE!=""#]
@@ -73,9 +73,9 @@
    <div class="form-group">
       <div class="col-lg-offset-3 col-lg-8">
          [#if ID!=""#]
-            <button type="submit" name="subm" value="Submit" class="btn btn-primary"><#LANG_SUBMIT#></button>
+            <button type="submit" name="subm" value="<#LANG_SUBMIT#>" class="btn btn-primary"><#LANG_SUBMIT#></button>
          [#else ID#]
-            <button type="submit" name="subm" value="Add" class="btn btn-primary"><#LANG_ADD#></button>
+            <button type="submit" name="subm" value="<#LANG_ADD#>" class="btn btn-primary"><#LANG_ADD#></button>
          [#endif ID#]
          <a href="?data_source=<#DATA_SOURCE#>" class="btn btn-default "><#LANG_CANCEL#></a>
          <input type="hidden" name="id" value="<#ID#>">
